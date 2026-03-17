@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Longman Investment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body style="background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 15px;">
+    <div style="background: white; max-width: 400px; width: 100%; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+        <h1 style="color: #0066cc; text-align: center;">Welcome back</h1>
+        <p style="text-align: center;">Login to your investment dashboard.</p>
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            <div style="margin-bottom: 15px;">
+                {{ form.username.label }}<br>
+                {{ form.username(placeholder="Input your username", style="width:100%; padding:10px; border:1px solid #ccc; border-radius:5px;", maxlength="8") }}
+            </div>
+            <div style="margin-bottom: 15px; position: relative;">
+                {{ form.password.label }}<br>
+                <div style="position: relative;">
+                    {{ form.password(id="password", placeholder="Input your password", style="width:100%; padding:10px; border:1px solid #ccc; border-radius:5px;", maxlength="14") }}
+                    <i class="far fa-eye" id="togglePassword" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer;"></i>
+                </div>
+            </div>
+            <div style="text-align: center;">
+                {{ form.submit(style="background-color:#0066cc; color:white; padding:12px 30px; border:none; border-radius:5px; font-size:1.2rem; cursor:pointer;") }}
+            </div>
+        </form>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p style="color:red; text-align:center;">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <script>
+        const togglePassword = document.getElementById('togglePassword');
+        const password = document.getElementById('password');
+        togglePassword.addEventListener('click', function() {
+            const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+            password.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+    </script>
+</body>
+</html>

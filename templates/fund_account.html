@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fund Account</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .fund-container {
+            background: white;
+            max-width: 500px;
+            width: 100%;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin: 20px auto;
+        }
+        .btc-address-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px dashed #0066cc;
+            font-family: monospace;
+            font-size: 1.1rem;
+            word-break: break-all;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .btn-copy {
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        .btn-copy:hover {
+            background: #0052a3;
+        }
+        .btn-primary {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+        }
+        .amount-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body style="background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 15px;">
+    <div class="fund-container">
+        <h2 style="color: #0066cc; text-align: center;">Fund Your Account</h2>
+        <p style="text-align: center; margin-bottom: 20px;">To fund your account, copy the BTC address below and send the amount into it. The transaction will be confirmed if successful.</p>
+
+        <div class="btc-address-box" id="btcAddress">
+            1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa
+        </div>
+        <div style="text-align: center;">
+            <button class="btn-copy" onclick="copyAddress()">Copy Address</button>
+        </div>
+
+        <div id="transferSection" style="margin-top: 30px;">
+            <button id="madeTransferBtn" class="btn-primary" onclick="showAmountInput()">I have made transfer</button>
+        </div>
+
+        <div id="amountSection" class="hidden">
+            <p style="font-weight: bold; margin-top: 20px;">How much BTC did you transfer?</p>
+            <input type="number" step="0.00000001" id="btcAmount" class="amount-input" placeholder="Enter amount in BTC">
+            <button id="checkTransactionBtn" class="btn-primary" onclick="checkTransaction()">verify my transaction</button>
+        </div>
+
+        <div id="message" style="margin-top: 20px; text-align: center; font-weight: bold;"></div>
+    </div>
+
+    <script>
+        // Robust copy function for mobile
+        function copyAddress() {
+            const address = document.getElementById('btcAddress').innerText;
+
+            // Modern clipboard API
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(address).then(() => {
+                    alert('Address copied to clipboard!');
+                }).catch(err => {
+                    fallbackCopy(address);
+                });
+            } else {
+                fallbackCopy(address);
+            }
+        }
+
+        function fallbackCopy(text) {
+            // Create temporary textarea
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';  // avoid scrolling to bottom
+            textArea.style.top = '0';
+            textArea.style.left = '0';
+            textArea.style.width = '2em';
+            textArea.style.height = '2em';
+            textArea.style.padding = '0';
+            textArea.style.border = 'none';
+            textArea.style.outline = 'none';
+            textArea.style.boxShadow = 'none';
+            textArea.style.background = 'transparent';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    alert('Address copied to clipboard!');
+                } else {
+                    alert('Press Ctrl+C to copy the address: ' + text);
+                }
+            } catch (err) {
+                alert('Press Ctrl+C to copy the address: ' + text);
+            }
+
+            document.body.removeChild(textArea);
+        }
+
+        function showAmountInput() {
+            document.getElementById('madeTransferBtn').style.display = 'none';
+            document.getElementById('amountSection').classList.remove('hidden');
+        }
+
+        function checkTransaction() {
+            const amount = document.getElementById('btcAmount').value.trim();
+            if (!amount) {
+                document.getElementById('message').innerHTML = '<span style="color:red;">Please enter the amount transferred.</span>';
+                return;
+            }
+            // Send to server via fetch
+            fetch('/fund_account', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ amount: amount })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('message').innerHTML = '<span style="color:green;">Transaction will be processed if it is successful. Redirecting...</span>';
+                    setTimeout(() => {
+                        window.location.href = data.redirect;
+                    }, 2000);
+                } else {
+                    document.getElementById('message').innerHTML = '<span style="color:red;">' + data.error + '</span>';
+                }
+            })
+            .catch(error => {
+                document.getElementById('message').innerHTML = '<span style="color:red;">An error occurred.</span>';
+            });
+        }
+    </script>
+</body>
+</html>

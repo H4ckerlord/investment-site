@@ -1,0 +1,30 @@
+# Virtual environment
+venv/
+env/
+ENV/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Environment variables
+.env
+*.env
+
+# Database
+*.db
+*.sqlite
+instance/
+
+# Uploads
+static/uploads/
+static/*.png
+static/*.jpg
+static/*.jpeg
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

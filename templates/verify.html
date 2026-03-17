@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Verify You're Not a Robot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body style="background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 15px;">
+    <div style="background: white; max-width: 500px; width: 100%; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center;">
+        <h1 style="color: #0066cc;">Verify you're not a robot</h1>
+        <p>For our system to verify you're not a robot, click the button below to generate code and input the generated code in the box.</p>
+        <button id="generateBtn" style="background-color:#0066cc; color:white; padding:12px 30px; border:none; border-radius:5px; font-size:1.2rem; cursor:pointer; margin-bottom:20px;">Generate code</button>
+        <div id="timer" style="font-size:2rem; margin-bottom:10px;"></div>
+        <div id="codeDisplay" style="font-size:1.5rem; background:#e9ecef; padding:10px; border-radius:5px; margin-bottom:20px;"></div>
+        <input type="text" id="codeInput" placeholder="Input code" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:5px; margin-bottom:15px;">
+        <button id="verifyBtn" style="background-color:#28a745; color:white; padding:12px 30px; border:none; border-radius:5px; font-size:1.2rem; cursor:pointer;">Verify me</button>
+        <p id="message" style="margin-top:15px; font-weight:bold;"></p>
+    </div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

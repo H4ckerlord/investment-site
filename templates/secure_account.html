@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Your Account</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .password-field {
+            position: relative;
+        }
+        .password-field input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .password-field i {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #666;
+        }
+        .error-message {
+            color: red;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body style="background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 15px;">
+    <div style="background: white; max-width: 500px; width: 100%; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+        <h1 style="color: #0066cc; text-align: center;">Secure your account</h1>
+        <form method="POST" id="secureForm">
+            {{ form.hidden_tag() }}
+            
+            <!-- Username field -->
+            <div style="margin-bottom: 15px;">
+                {{ form.username.label }}<br>
+                {{ form.username(placeholder="Input username", style="width:100%; padding:10px; border:1px solid #ccc; border-radius:5px;", maxlength="8") }}
+                <small>Minimum of 6 and maximum of 8 characters with upper case, lower case, and number.</small><br>
+                {% for error in form.username.errors %}
+                    <span style="color:red;">{{ error }}</span>
+                {% endfor %}
+            </div>
+            
+            <!-- Password field with eye -->
+            <div style="margin-bottom: 15px;">
+                {{ form.password.label }}<br>
+                <div class="password-field">
+                    <input type="password" name="password" id="password" placeholder="Set password" maxlength="14" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:5px;">
+                    <i class="far fa-eye" id="togglePassword"></i>
+                </div>
+                <small>Minimum of 10 and maximum of 14 characters with upper case, lower case, special character and number.</small><br>
+                {% for error in form.password.errors %}
+                    <span style="color:red;">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <!-- Confirm Password field -->
+            <div style="margin-bottom: 15px;">
+                <label for="confirm_password">Confirm Password</label><br>
+                <div class="password-field">
+                    <input type="password" id="confirm_password" placeholder="Re-enter password" maxlength="14" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:5px;">
+                    <i class="far fa-eye" id="toggleConfirmPassword"></i>
+                </div>
+                <div id="confirmError" class="error-message"></div>
+            </div>
+
+            <div style="text-align: center;">
+                {{ form.submit(style="background-color:#0066cc; color:white; padding:12px 30px; border:none; border-radius:5px; font-size:1.2rem; cursor:pointer;") }}
+            </div>
+        </form>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p style="color:red; text-align:center;">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <script>
+        // Toggle password visibility
+        const togglePassword = document.getElementById('togglePassword');
+        const password = document.getElementById('password');
+        togglePassword.addEventListener('click', function() {
+            const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+            password.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+
+        const toggleConfirm = document.getElementById('toggleConfirmPassword');
+        const confirm = document.getElementById('confirm_password');
+        toggleConfirm.addEventListener('click', function() {
+            const type = confirm.getAttribute('type') === 'password' ? 'text' : 'password';
+            confirm.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+
+        // Validate password match before submit
+        document.getElementById('secureForm').addEventListener('submit', function(e) {
+            const pwd = password.value;
+            const confirmPwd = confirm.value;
+            if (pwd !== confirmPwd) {
+                e.preventDefault();
+                document.getElementById('confirmError').textContent = 'Passwords do not match.';
+            } else {
+                document.getElementById('confirmError').textContent = '';
+            }
+        });
+    </script>
+</body>
+</html>

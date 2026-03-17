@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buy BTC</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body style="background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 15px;">
+    <div style="background: white; max-width: 500px; width: 100%; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+        <h2 style="color: #0066cc; text-align: center;">Buy Bitcoin</h2>
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            <div style="margin-bottom: 15px;">
+                {{ form.amount.label }}<br>
+                {{ form.amount(placeholder="Enter amount of BTC", style="width:100%; padding:10px; border:1px solid #ccc; border-radius:5px;") }}
+            </div>
+            <div style="text-align: center;">
+                {{ form.submit(style="background-color:#0066cc; color:white; padding:12px 30px; border:none; border-radius:5px; font-size:1.2rem; cursor:pointer;") }}
+            </div>
+        </form>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p style="color:green; text-align:center;">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+</body>
+</html>

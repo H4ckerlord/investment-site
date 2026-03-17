@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Longman Investment Inc</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header style="background-color: #0066cc; color: white; padding: 10px; text-align: center; font-size: 0.9rem;">
+        LONGMAN INVESTMENT INC
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <footer style="background-color: #0066cc; color: white; padding: 15px; text-align: center; font-size: 0.9rem;">
+        <div>
+            <a href="#top" style="color: white; margin: 0 10px;">Home</a>
+            <a href="#about" style="color: white; margin: 0 10px;">About Us</a>
+        </div>
+        <div style="margin-top: 10px;">&copy; 2021 LONGMAN INVESTMENT INC.</div>
+    </footer>
+</body>
+</html>

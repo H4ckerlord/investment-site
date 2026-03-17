@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Longman Investment Inc</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Testimonials marquee */
+        .testimonials-container {
+            overflow: hidden;
+            white-space: nowrap;
+            width: 100%;
+            background: #f8f9fa;
+            padding: 20px 0;
+        }
+        .testimonials-track {
+            display: inline-block;
+            animation: scroll 40s linear infinite;
+        }
+        .testimonial-card {
+            display: inline-block;
+            width: 250px;
+            margin: 0 15px;
+            text-align: center;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            white-space: normal;
+        }
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        /* For smoother infinite loop, duplicate content */
+    </style>
+</head>
+<body>
+    <header style="background-color: #0066cc; color: white; padding: 10px; text-align: center; font-size: 0.9rem;">
+        LONGMAN INVESTMENT INC
+    </header>
+    <main>
+        <div class="container" style="padding: 15px;">
+            <!-- Section 1 Welcome -->
+            <section style="margin-bottom: 30px;">
+                <h1 style="color: #0066cc; font-size: 1.8rem;">Welcome to Longman Investment Inc.</h1>
+                <p style="font-size: 1rem; line-height: 1.5;">We are delighted to have you. You have made a perfect choice by choosing to invest with us. Let's grow your wealth together.</p>
+            </section>
+
+            <!-- Section 2 About -->
+            <section id="about" style="margin-bottom: 30px;">
+                <h2 style="color: #0066cc;">About Us</h2>
+                <p style="font-size: 1rem;">Longman Investment Inc., has been in existence since 2023. We help people build generational wealth through secure and profitable investment opportunities. Our team of experts ensures your funds are working for you 24/7.</p>
+            </section>
+
+            <!-- Section 3 Signup -->
+            <section style="margin-bottom: 30px; text-align: center;">
+                <h2 style="color: #0066cc;">Sign Up With Us</h2>
+                <p>To invest with us, click on the signup button to create an account.</p>
+                <a href="{{ url_for('signup') }}" class="btn btn-primary">Signup</a>
+            </section>
+
+            <!-- Section 4 Login -->
+            <section style="margin-bottom: 30px; text-align: center;">
+                <h2 style="color: #0066cc;">Login to Your Dashboard</h2>
+                <p>To login to your account, click on the link below.</p>
+                <a href="{{ url_for('login') }}" class="btn btn-primary">Login to Account</a>
+            </section>
+
+            <!-- Section 5 Testimonies - Infinite Marquee -->
+            <section style="margin-bottom: 30px;">
+                <h2 style="color: #0066cc; text-align: center;">Investors Testimony</h2>
+                <p style="text-align: center;">Our Investors and their testimonies</p>
+                <div class="testimonials-container">
+                    <div class="testimonials-track">
+                        <!-- 20 testimonial cards (duplicate for seamless loop) -->
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=1');"></div>
+                            <h3>John Doe Charles</h3>
+                            <p>"I invested $205 and got $1500 in a month. So amazing!"</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=2');"></div>
+                            <h3>Jane Smith</h3>
+                            <p>"Trustworthy and reliable. My profits keep growing."</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=3');"></div>
+                            <h3>Michael Lee</h3>
+                            <p>"Best investment decision ever. Highly recommended."</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=4');"></div>
+                            <h3>Sarah Johnson</h3>
+                            <p>"I can sleep while my money keeps working for me. Great platform!"</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=5');"></div>
+                            <h3>David Brown James</h3>
+                            <p>"Excellent investment platform and fast withdrawals."</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=6');"></div>
+                            <h3>Emily Davis</h3>
+                            <p>"I started with $500 and now I'm earning passive income."</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=7');"></div>
+                            <h3>Chris Wilson</h3>
+                            <p>"Transparent and profitable. Love this company."</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=8');"></div>
+                            <h3>Jessica Taylor</h3>
+                            <p>"I've recommended to all my friends. They love it too."</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=9');"></div>
+                            <h3>Daniel Martinez</h3>
+                            <p>"Withdrawals are always on time. Very trustworthy."</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=10');"></div>
+                            <h3>Laura Anderson</h3>
+                            <p>"The returns are better than any bank. So happy I joined."</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=11');"></div>
+                            <h3>James Thomas</h3>
+                            <p>"I've been with them for more than a year, no issues at all."</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=12');"></div>
+                            <h3>Patricia Jackson</h3>
+                            <p>"Easy to use website and great support team."</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=13');"></div>
+                            <h3>Robert White</h3>
+                            <p>"My investment has grown significantly. Highly satisfied."</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=14');"></div>
+                            <h3>Linda Harris</h3>
+                            <p>"I love the daily profits. Very transparent."</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=15');"></div>
+                            <h3>Charles Martin</h3>
+                            <p>"The best investment platform I've ever used."</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=16');"></div>
+                            <h3>Barbara Thompson</h3>
+                            <p>"I've made over $10,000 in profits. Thank you!"</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=17');"></div>
+                            <h3>Joseph Garcia</h3>
+                            <p>"Safe, secure, and profitable. What more could you want?"</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=18');"></div>
+                            <h3>Margaret Rodriguez</h3>
+                            <p>"I gave it a trial with $100 and now it's more than $1700. Incredible!"</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=19');"></div>
+                            <h3>Richard Martinez</h3>
+                            <p>"The team is very responsive and helpful."</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=20');"></div>
+                            <h3>Susan Robinson</h3>
+                            <p>"I've referred more than 14 friends and relatives and they all thank me."</p>
+                        </div>
+                        <!-- Duplicate for seamless loop -->
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=1');"></div>
+                            <h3>John Doe</h3>
+                            <p>"I invested $1000 and got over $8000 in a month. Amazing!"</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="avatar" style="background-image: url('https://i.pravatar.cc/100?img=2');"></div>
+                            <h3>Jane Smith</h3>
+                            <p>"Trustworthy and reliable. My profits keep growing."</p>
+                        </div>
+                        <!-- etc. You can duplicate all 20 -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+    <footer style="background-color: #0066cc; color: white; padding: 15px; text-align: center; font-size: 0.9rem;">
+        <div>
+            <a href="#top" style="color: white; margin: 0 10px;">Home</a>
+            <a href="#about" style="color: white; margin: 0 10px;">About Us</a>
+        </div>
+        <div style="margin-top: 10px;">&copy; 2023 LONGMAN INVESTMENT INC.</div>
+    </footer>
+</body>
+</html>

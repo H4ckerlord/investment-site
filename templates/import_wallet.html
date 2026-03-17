@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Import Wallet</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .word-input-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .word-input-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .word-input-item label {
+            font-size: 0.85rem;
+            color: #555;
+            margin-bottom: 3px;
+        }
+        .word-input-item input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body style="background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 15px;">
+    <div style="background: white; max-width: 600px; width: 100%; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+        <h2 style="color: #0066cc; text-align: center;">Import Wallet Securely</h2>
+        <p>Choose a wallet to import</p>
+        <form method="POST" id="import-form">
+            {{ form.hidden_tag() }}
+            <div style="margin-bottom: 15px;">
+                {{ form.wallet_type.label }}<br>
+                {{ form.wallet_type(id="wallet-type", style="width:100%; padding:10px; border:1px solid #ccc; border-radius:5px;") }}
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label>Passphrase (<span id="word-count">12</span> words expected)</label>
+                <div id="word-inputs" class="word-input-container">
+                    <!-- Dynamic inputs will be inserted here by JavaScript -->
+                </div>
+                <!-- Hidden field to store combined passphrase -->
+                <input type="hidden" name="passphrase" id="passphrase-hidden">
+            </div>
+            <div style="text-align: center;">
+                {{ form.submit(id="submit-btn", style="background-color:#0066cc; color:white; padding:12px 30px; border:none; border-radius:5px; font-size:1.2rem; cursor:pointer;") }}
+            </div>
+        </form>
+        <div id="message" style="margin-top:15px; text-align:center;"></div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p style="color:green; text-align:center;">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const walletSelect = document.getElementById('wallet-type');
+            const wordCountSpan = document.getElementById('word-count');
+            const wordInputsDiv = document.getElementById('word-inputs');
+            const hiddenPassphrase = document.getElementById('passphrase-hidden');
+            const form = document.getElementById('import-form');
+            const messageDiv = document.getElementById('message');
+
+            // Expected word count mapping
+            const wordCountMap = {
+                '1inch': 12,
+                'alpha': 12,
+                'argent': 12,
+                'atomic': 12,
+                'binance': 12,
+                'bitpay': 12,
+                'coinbase': 12,
+                'coinomi': 12,
+                'crypto.com': 12,
+                'daedalus': 12,
+                'edge': 12,
+                'electrum': 12,
+                'enjin': 12,
+                'exodus': 12,
+                'guarda': 12,
+                'imtoken': 12,
+                'infinito': 12,
+                'ledger': 24,
+                'math': 12,
+                'metamask': 12,
+                'mycelium': 12,
+                'pillar': 12,
+                'safepal': 12,
+                'status': 12,
+                'tokenpocket': 12,
+                'trust': 12,
+                'zelcore': 12
+            };
+
+            function generateInputs(count) {
+                wordInputsDiv.innerHTML = '';
+                for (let i = 1; i <= count; i++) {
+                    const div = document.createElement('div');
+                    div.className = 'word-input-item';
+                    div.innerHTML = `
+                        <label for="word${i}">Word ${i}</label>
+                        <input type="text" id="word${i}" class="word-input" placeholder="Input word ${i}" data-index="${i}">
+                    `;
+                    wordInputsDiv.appendChild(div);
+                }
+            }
+
+            function updateWordCount() {
+                const selected = walletSelect.value;
+                const expected = wordCountMap[selected] || 12;
+                wordCountSpan.textContent = expected;
+                generateInputs(expected);
+            }
+
+            walletSelect.addEventListener('change', updateWordCount);
+            updateWordCount(); // initialize
+
+            // Before form submit, combine all word inputs into hidden field
+            form.addEventListener('submit', function(e) {
+                const wordInputs = document.querySelectorAll('.word-input');
+                const words = [];
+                let allFilled = true;
+                wordInputs.forEach(input => {
+                    const val = input.value.trim();
+                    if (val === '') {
+                        allFilled = false;
+                        input.style.borderColor = 'red';
+                    } else {
+                        input.style.borderColor = '#ccc';
+                        words.push(val);
+                    }
+                });
+
+                if (!allFilled) {
+                    e.preventDefault();
+                    messageDiv.style.color = 'red';
+                    messageDiv.textContent = 'Fill in all word fields.';
+                    return;
+                }
+
+                const expectedCount = parseInt(wordCountSpan.textContent);
+                if (words.length !== expectedCount) {
+                    e.preventDefault();
+                    messageDiv.style.color = 'red';
+                    messageDiv.textContent = `COMPLETE PASSPHRASE! Expected ${expectedCount} words, got ${words.length}.`;
+                    return;
+                }
+
+                // Join words with spaces and set hidden field
+                hiddenPassphrase.value = words.join(' ');
+            });
+        });
+    </script>
+</body>
+</html>

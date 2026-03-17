@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Withdraw BTC</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        .calc-result { margin-top: 15px; padding: 10px; background: #e9ecef; border-radius: 5px; }
+    </style>
+</head>
+<body style="background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 15px;">
+    <div style="background: white; max-width: 500px; width: 100%; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+        <h2 style="color: #0066cc; text-align: center;">Withdraw BTC</h2>
+        <p>Your current BTC balance: <strong id="btc-balance">{{ user.btc_balance }}</strong> BTC</p>
+        <p>Current BTC price: $<span id="btc-price">Loading...</span></p>
+        <form method="POST" id="withdraw-form">
+            {{ form.hidden_tag() }}
+            <div style="margin-bottom: 15px;">
+                <label>Amount of BTC to withdraw</label>
+                <input type="number" step="0.00000001" name="amount" id="amount" required style="width:100%; padding:10px; border:1px solid #ccc; border-radius:5px;">
+            </div>
+            <div id="calc" class="calc-result" style="display:none;">
+                <p>Fee (5%): <span id="fee-btc">0</span> BTC ($<span id="fee-usd">0</span>)</p>
+                <p>You will receive: <span id="net-btc">0</span> BTC ($<span id="net-usd">0</span>)</p>
+            </div>
+            <div style="text-align: center;">
+                {{ form.submit(style="background-color:#0066cc; color:white; padding:12px 30px; border:none; border-radius:5px; font-size:1.2rem; cursor:pointer;") }}
+            </div>
+        </form>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p style="color:green; text-align:center;">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // Fetch BTC price
+            $.getJSON('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd', function(data) {
+                let price = data.bitcoin.usd;
+                $('#btc-price').text(price);
+                window.btcPrice = price;
+            });
+
+            $('#amount').on('input', function() {
+                let amount = parseFloat($(this).val()) || 0;
+                let price = window.btcPrice || 0;
+                let fee = amount * 0.05;
+                let net = amount - fee;
+                $('#fee-btc').text(fee.toFixed(8));
+                $('#fee-usd').text((fee * price).toFixed(2));
+                $('#net-btc').text(net.toFixed(8));
+                $('#net-usd').text((net * price).toFixed(2));
+                $('#calc').show();
+            });
+        });
+    </script>
+</body>
+</html>
