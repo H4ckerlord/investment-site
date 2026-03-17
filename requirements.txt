@@ -4,3 +4,6 @@ Flask-WTF
 email-validator
 Werkzeug
 requests
+python-dotenv
+gunicorn
+psycopg2-binary

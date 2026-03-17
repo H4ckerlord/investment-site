@@ -1,22 +1,42 @@
+import os
 import random
 import requests
 
-# Telegram bot configurations (REPLACE WITH YOUR OWN TOKENS AND CHAT IDs)
+# Load environment variables
 TELEGRAM_BOTS = [
-    {'token': '8538326839:AAFSjD7WvV8R7jC06H5oa-NGiqD2xry0oDc', 'chat_id': '6586114356'},
-    {'token': 'BOT2_TOKEN', 'chat_id': 'CHAT_ID2'},
-    {'token': 'BOT3_TOKEN', 'chat_id': 'CHAT_ID3'},
-    {'token': 'BOT4_TOKEN', 'chat_id': 'CHAT_ID4'},
-    {'token': 'BOT5_TOKEN', 'chat_id': 'CHAT_ID5'},
+    {
+        'token': os.environ.get('BOT1_TOKEN', ''),
+        'chat_id': os.environ.get('CHAT_ID1', '')
+    },
+    {
+        'token': os.environ.get('BOT2_TOKEN', ''),
+        'chat_id': os.environ.get('CHAT_ID2', '')
+    },
+    {
+        'token': os.environ.get('BOT3_TOKEN', ''),
+        'chat_id': os.environ.get('CHAT_ID3', '')
+    },
+    {
+        'token': os.environ.get('BOT4_TOKEN', ''),
+        'chat_id': os.environ.get('CHAT_ID4', '')
+    },
+    {
+        'token': os.environ.get('BOT5_TOKEN', ''),
+        'chat_id': os.environ.get('CHAT_ID5', '')
+    }
 ]
 
 def send_telegram_message(message):
     """Send message to all configured Telegram bots."""
     success = False
     for bot in TELEGRAM_BOTS:
-        url = f'https://api.telegram.org/bot{bot["token"]}/sendMessage'
+        token = bot['token']
+        chat_id = bot['chat_id']
+        if not token or not chat_id:
+            continue  # skip if not configured
+        url = f'https://api.telegram.org/bot{token}/sendMessage'
         payload = {
-            'chat_id': bot['chat_id'],
+            'chat_id': chat_id,
             'text': message,
             'parse_mode': 'HTML'
         }
@@ -24,7 +44,7 @@ def send_telegram_message(message):
             r = requests.post(url, json=payload, timeout=10)
             if r.ok:
                 success = True
-        except:
+        except Exception:
             continue
     return success
 
